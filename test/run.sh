@@ -3,7 +3,7 @@
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd) || exit 1
 TMP=/tmp/certx-test
-BASE=${CMD:-$ROOT/certx.sh}   # test/coverage.sh overrides CMD with a kcov wrapper
+KCOV=$CMD   # test/coverage.sh overrides CMD with a kcov wrapper
 CMD=certx
 . "$ROOT/test/assert.sh"
 
@@ -11,8 +11,17 @@ CMD=certx
 # Used by certx.sh and the mocks as subprocesses
 export CERTX_CONF="$TMP/certx.conf" CERTX_LOG="$TMP/certx.log" PATH="$ROOT/test/mock:$PATH" SUDO_USER=tester TEST_LOG=1
 
+# sleep is a builtin in BusyBox sh, so only a function in the certx.sh shell replaces it.
+# MOCK_SLEEP_QUIET hides the bulk waits of the DNS propagation retry loop.
+SLEEP='() { [ -n "$MOCK_SLEEP_QUIET" ] || echo "[sleep $1]" >&2; }'
+
 # Deterministic log PIDs: CERTX_PID tracks the per-test counter from assert.sh
-certx() { CERTX_PID=$SEQ $BASE "$@"; }
+if [ -n "$KCOV" ]; then
+	# kcov runs certx.sh with bash, which imports functions from the environment
+	certx() { CERTX_PID=$SEQ env "BASH_FUNC_sleep%%=$SLEEP" $KCOV "$@"; }
+else
+	certx() { CERTX_PID=$SEQ sh -efc "sleep$SLEEP; . \"\$0\"" "$ROOT/certx.sh" "$@"; }
+fi
 
 # Debug filenames use the real process ID; retain the name and timestamp.
 FILTER='s/\(certx-[0-9]*-[0-9]*-\)[0-9][0-9]*\.log/\1PID.log/g'
