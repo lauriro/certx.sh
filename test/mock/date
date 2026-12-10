@@ -1,10 +1,13 @@
 #!/bin/sh
 # Mock date for testing
 
+# Delegate to the next date in PATH, so a BusyBox userland gets BusyBox date
+PATH=${PATH#*/test/mock:}
+
 # Pin current time for deterministic snapshots (GNU -d@, BSD -r)
 case "$1" in
-+%*) /bin/date -d "@$((SEQ+1770250822))" "$@" 2>/dev/null || /bin/date -r "$((SEQ+1770250822))" "$@"
++%*) date -d "@$((SEQ+1770250822))" "$@" 2>/dev/null || date -r "$((SEQ+1770250822))" "$@"
 	exit;;
 esac
-/bin/date "$@"
+date "$@"
 

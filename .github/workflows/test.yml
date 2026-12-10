@@ -29,8 +29,7 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y busybox
     - name: Run tests with BusyBox userland
       # BusyBox applets shadow coreutils; hooks and cleanup run under BusyBox ash.
-      # GNU diff is kept for the test harness itself (--color) and the date
-      # mock delegates to /bin/date, so BusyBox date parsing is not exercised.
+      # GNU diff is kept for the test harness itself (--color).
       run: |
         mkdir /tmp/bb && busybox --install -s /tmp/bb
         rm /tmp/bb/diff

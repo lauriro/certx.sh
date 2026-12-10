@@ -237,7 +237,7 @@ cleanup() {
 }
 seconds_to() {
 	T=$1 && [ -n "$T" ] && {
-		[ "$T" -eq "$T" ] || T=$(($(date -d"$T" +%s || date -jf'%b %d %T %Y %Z' "$T" +%s || date -jf'%Y-%m-%dT%H:%M:%SZ' "$T" +%s)-NOW))
+		[ "$T" -eq "$T" ] || T=$(($(date -d"$T" +%s || date -jf'%b %d %T %Y %Z' "$T" +%s || date -jf'%Y-%m-%dT%H:%M:%SZ' "$T" +%s || date -uD'%b %d %T %Y GMT' -d"$T" +%s || date -uD'%Y-%m-%dT%TZ' -d"$T" +%s)-NOW))
 	} 2>/dev/null && printf '%s\n' "$T"
 }
 deploy_file() {
