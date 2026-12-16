@@ -1,0 +1,4 @@
+CA: https://mock.acme/directory (certx.sh/26.11.0)
+Order algcert: example.com
+Downloading certificate: algcert.crt
+Expires: May  1 22:09:24 2026 GMT (85 days)

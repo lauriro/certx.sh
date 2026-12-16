@@ -163,18 +163,41 @@ valid
 2026-02-05 00:38:17 [1075] tester -- Sending CSR
 2026-02-05 00:38:17 [1075] tester -- Downloading certificate: cdncert.crt
 2026-02-05 00:38:17 [1075] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
-2026-02-05 00:38:20 [1078] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
-2026-02-05 00:38:20 [1078] tester -- Creating key '_key'
-2026-02-05 00:38:20 [1078] tester -- Registering account
-2026-02-05 00:38:23 [1081] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
-2026-02-05 00:38:23 [1081] tester -- Order evilcert: example.com
-2026-02-05 00:38:23 [1081] tester -- Creating key 'evilcert.key'
-2026-02-05 00:38:23 [1081] tester -- Sending CSR
-2026-02-05 00:38:23 [1081] tester -- Downloading certificate: evilcert.crt
-2026-02-05 00:38:23 [1081] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
-2026-02-05 00:38:25 [1083] tester -- Rolling over account key
-2026-02-05 00:38:25 [1083] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
-2026-02-05 00:38:25 [1083] tester -- Creating key '_newkey'
-2026-02-05 00:38:25 [1083] tester -- ERROR: Invalid URL: file:///etc/passwd (log: certx-20260205-003825-PID.log)
-2026-02-05 00:38:26 [1084] tester -- Deploying /tmp/README.md to ftp://***@mock.acme/x
-2026-02-05 00:38:27 [1085] tester -- Deploying /tmp/certx-test/ssh-requests to ssh://host/etc/x.key
+2026-02-05 00:38:20 [1078] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:20 [1078] tester -- Order algcert: example.com
+2026-02-05 00:38:20 [1078] tester -- Creating key 'algcert.key'
+2026-02-05 00:38:20 [1078] tester -- Downloading certificate: algcert.crt
+2026-02-05 00:38:20 [1078] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:22 [1080] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:22 [1080] tester -- Order algcert: example.com
+2026-02-05 00:38:22 [1080] tester -- Downloading certificate: algcert.crt
+2026-02-05 00:38:22 [1080] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:27 [1085] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:27 [1085] tester -- Order algcert: example.com
+2026-02-05 00:38:27 [1085] tester -- Creating key 'algcert.key'
+2026-02-05 00:38:27 [1085] tester -- Downloading certificate: algcert.crt
+2026-02-05 00:38:27 [1085] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:29 [1087] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:29 [1087] tester -- Order algcert: example.com
+2026-02-05 00:38:29 [1087] tester -- Downloading certificate: algcert.crt
+2026-02-05 00:38:29 [1087] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:32 [1090] tester -- ERROR: Invalid cert alg: p999 (log: certx-20260205-003832-PID.log)
+2026-02-05 00:38:35 [1093] tester -- ERROR: Invalid cert alg: ml-dsa-44 (log: certx-20260205-003835-PID.log)
+2026-02-05 00:38:38 [1096] tester -- ERROR: Invalid cert alg: p999  (log: certx-20260205-003838-PID.log)
+2026-02-05 00:38:41 [1099] tester -- ERROR: Invalid cert alg: x p256 (log: certx-20260205-003841-PID.log)
+2026-02-05 00:38:44 [1102] tester -- ERROR: Invalid cert alg: p384 rsa2048 (log: certx-20260205-003844-PID.log)
+2026-02-05 00:38:48 [1106] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:38:48 [1106] tester -- Creating key '_key'
+2026-02-05 00:38:48 [1106] tester -- Registering account
+2026-02-05 00:38:51 [1109] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:38:51 [1109] tester -- Order evilcert: example.com
+2026-02-05 00:38:51 [1109] tester -- Creating key 'evilcert.key'
+2026-02-05 00:38:51 [1109] tester -- Sending CSR
+2026-02-05 00:38:51 [1109] tester -- Downloading certificate: evilcert.crt
+2026-02-05 00:38:51 [1109] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:53 [1111] tester -- Rolling over account key
+2026-02-05 00:38:53 [1111] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:38:53 [1111] tester -- Creating key '_newkey'
+2026-02-05 00:38:53 [1111] tester -- ERROR: Invalid URL: file:///etc/passwd (log: certx-20260205-003853-PID.log)
+2026-02-05 00:38:54 [1112] tester -- Deploying /tmp/README.md to ftp://***@mock.acme/x
+2026-02-05 00:38:55 [1113] tester -- Deploying /tmp/certx-test/ssh-requests to ssh://host/etc/x.key

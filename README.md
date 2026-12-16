@@ -204,6 +204,7 @@ ORDER_TIMEOUT=1200 ./certx.sh cert mycert order   # seconds to wait for an order
 #-   cert [name] [domain,..] [profile]              - configure cert domains and optional CA profile (eg. shortlived)
 #-   cert [name] [key_path|crt_path] [paths,..]
 #-   cert [name] post_hook [cmd]                    - commands to run after cert deployment
+#-   cert [name] alg [p256|p384|rsa2048]            - set key algorithm for cert (default: p256)
 #-   cert [name] chain [N]                          - set alternate cert positional index (1-..)
 #-   cert [name] check_host [host:port] [proto]     - live server endpoint to validate
 #-   cert [name] order                              - order and deploy named cert

@@ -18,6 +18,7 @@
 #-   cert [name] [domain,..] [profile]              - configure cert domains and optional CA profile (eg. shortlived)
 #-   cert [name] [key_path|crt_path] [paths,..]     - deploy key and cert after order (local path/ssh/ftp/ftps)
 #-   cert [name] post_hook [cmd]                    - commands to run after cert deployment
+#-   cert [name] alg [p256|p384|rsa2048]            - set key algorithm for cert (default: p256)
 #-   cert [name] chain [N]                          - set alternate cert positional index (1-..)
 #-   cert [name] check_host [host:port] [proto]     - live server endpoint to validate
 #-   cert [name] order                              - order and deploy named cert
@@ -142,7 +143,7 @@ b64url() {
 	openssl base64 -A | sed 's,/,_,g;s,+,-,g;s,=*$,,'
 }
 b64dec() {
-	printf "%s%$(((4-${#1}%4)%4))s\n" "$1" '' | tr '_ -' '/=+' | openssl base64 -d
+	printf "%s%$(((4-${#1}%4)%4))s\n" "$1" '' | tr '_ -' '/=+' | openssl base64 -d -A
 }
 shaB64() {
 	printf %s "$1" | openssl sha256 -binary | b64url
@@ -178,14 +179,20 @@ req() {
 	printf '%s\n' "$RES"
 	[ "${CODE%% *}" -lt 300 ]
 }
-create_key() {
-	log "Creating key '$2'"
-	openssl ecparam -genkey -name prime256v1 -noout >"$2"
-	conf_set "$1" "$(openssl ec -in "$2" -no_public -conv_form compressed -outform DER 2>/dev/null | b64url)"
-}
 # Expand compressed key from config or create a new one
-expand_key() {
-	b64dec "$(conf_get "$1")" | openssl ec -inform DER 2>/dev/null >"$2" || create_key "$@"
+expand_key() { # [conf-key] [file] [alg]
+	A=${3:-p256}
+	case $A in
+	rsa*) set -- "$1" "$2" pkey "rsa -pkeyopt rsa_keygen_bits:${A#rsa}";;
+	*) set -- "$1" "$2" ec "ec -pkeyopt ec_paramgen_curve:P-${A#p} -pkeyopt ec_param_enc:named_curve" -no_public;;
+	esac
+	D=$(conf_get "$1") && {
+		{ b64dec "$D" | openssl ec -inform DER || b64dec "$D" | openssl pkey -inform DER; } 2>/dev/null | openssl pkey >"$2" || die "Cannot read key: $1"
+	} || {
+		log "Creating key '$2'"
+		openssl genpkey -algorithm $4 -out "$2" 2>/dev/null || die "openssl: Invalid alg $A"
+		conf_set "$1" "$(openssl "$3" -in "$2" $5 -outform DER 2>/dev/null | b64url)"
+	}
 }
 jwk() {
 	openssl ec -in "$1" -pubout -outform DER 2>/dev/null >_pub
@@ -224,6 +231,12 @@ get_kid() {
 		conf_set _thumb "$(shaB64 "$JWK")"
 	}
 	KID='"kid":"'$(conf_get _kid)'"'
+}
+alg_ok() { # [kind] [alg]
+	case "$1 $2" in
+	"$1 "|"$1 p256"|'cert p384'|'cert rsa'[0-9]*) ;;
+	*) die "Invalid $1 alg: $2";;
+	esac
 }
 use_kid_for() {
 	log "$1"
@@ -375,7 +388,7 @@ order() {
 		[ "$(json status _auth | head -1)" = 'pending' ] && challenge "$AUTH"
 	done
 
-	expand_key "cert $FILE key" "$FILE.key"
+	expand_key "cert $FILE key" "$FILE.key" "$(conf_get "cert $FILE alg")"
 	END=$(($(date +%s)+${ORDER_TIMEOUT:-300}))
 	req "$ORDER_URL" '' >_order && while :; do
 		case "$(json status _order)" in
@@ -465,9 +478,13 @@ case "$1.$3" in
 cert.order|cert.renew)
 	order "$2"
 	;;
-cert.chain|cert.check_host|cert.end|cert.key_path|cert.crt_path|cert.post_hook)
+cert.alg|cert.chain|cert.check_host|cert.end|cert.key_path|cert.crt_path|cert.post_hook)
 	K="$1 $2 $3"
 	shift 3
+	[ "${K##* }" != alg ] || {
+		alg_ok cert "$*"
+		conf_set "${K% *} key" ''
+	}
 	conf_set "$K" "$*"
 	;;
 cert.check)

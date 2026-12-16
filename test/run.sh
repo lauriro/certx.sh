@@ -394,6 +394,29 @@ conf() {
 	sed -n "s/^$1 = //p" "$CERTX_CONF"
 }
 
+# A new alg drops the stored key; the next order creates a key of that type and reuses it after.
+export MOCK_TEST=''
+$CMD cert algcert example.com 2>/dev/null
+for ALG in 'p384 (384 bit)' 'rsa2048 (2048 bit, 2 primes)'; do
+	BITS=${ALG#* } ALG=${ALG%% *}
+	Test "Set alg $ALG" cert algcert alg "$ALG"
+	Is "Key dropped on alg $ALG" -z "$(conf 'cert algcert key')"
+	Test "Order alg $ALG" cert algcert order
+	Is "Key type $ALG" "$(openssl pkey -in algcert.key -noout -text | head -1)" = "Private-Key: $BITS"
+	KEY=$(openssl pkey -in algcert.key | cksum)
+	Test "Reorder alg $ALG" cert algcert order
+	Is "Key format kept on alg $ALG" "$(head -1 algcert.key)" = '-----BEGIN PRIVATE KEY-----'
+	Is "Key reused on alg $ALG" "$(openssl pkey -in algcert.key | cksum)" = "$KEY"
+done
+KEY=$(conf 'cert algcert key')
+for ALG in p999 ml-dsa-44 'p999 ' 'x p256'; do
+	Fail 1 "Set invalid alg $ALG" cert algcert alg "$ALG"
+	Is "Invalid alg $ALG not stored" "$(conf 'cert algcert alg')" = rsa2048
+	Is "Invalid alg $ALG keeps key" "$(conf 'cert algcert key')" = "$KEY"
+done
+Fail 1 "Set alg with two values" cert algcert alg p384 rsa2048
+Is "Alg with two values not stored" "$(conf 'cert algcert alg')" = rsa2048
+
 # A key built from CA data must not end the sed address and add a command
 (set -- lib; . "$ROOT/certx.sh"; conf_has "domain example.com/w $TMP/pwned
 #") 2>/dev/null
