@@ -128,3 +128,52 @@ valid
 2026-02-05 00:38:01 [1059] tester -- ERROR: Cannot get certificate from 127.0.0.1:1 (log: certx-20260205-003801-PID.log)
 2026-02-05 00:38:02 [1060] tester -- Nothing to renew: badpath 85 days, dnscert 85 days, ftpfail 85 days, hookcert 85 days, mycert2 31 days, pendingcert 85 days, persistcert 85 days, renewcert 85 days, retrycert 85 days, sshcert 85 days, testcert 85 days
 2026-02-05 00:38:02 [1060] tester -- ERROR: Cannot get certificate from 127.0.0.1:1 (log: certx-20260205-003802-PID.log)
+2026-02-05 00:38:04 [1062] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:04 [1062] tester -- Creating key '_key'
+2026-02-05 00:38:04 [1062] tester -- Registering account
+2026-02-05 00:38:05 [1063] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:06 [1064] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:06 [1064] tester -- Order finalizecert: example.com
+2026-02-05 00:38:06 [1064] tester -- Creating key 'finalizecert.key'
+2026-02-05 00:38:06 [1064] tester -- Sending CSR
+2026-02-05 00:38:06 [1064] tester -- Downloading certificate: finalizecert.crt
+2026-02-05 00:38:06 [1064] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:07 [1065] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:07 [1065] tester -- Order processingcert: example.com
+2026-02-05 00:38:07 [1065] tester -- Creating key 'processingcert.key'
+2026-02-05 00:38:07 [1065] tester -- Sending CSR
+2026-02-05 00:38:07 [1065] tester -- Downloading certificate: processingcert.crt
+2026-02-05 00:38:07 [1065] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:09 [1067] tester -- Deactivating authorization: https://mock.acme/nonexistent
+2026-02-05 00:38:09 [1067] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:09 [1067] tester -- ERROR: Authorization deactivation failed: HTTP/2 404 {"error":"not found"}  (log: certx-20260205-003809-PID.log)
+2026-02-05 00:38:13 [1071] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:13 [1071] tester -- Nothing to renew: ari1 0 days, ari2 0 days
+2026-02-05 00:38:14 [1072] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:14 [1072] tester -- Renewing: ari1 ari2
+2026-02-05 00:38:14 [1072] tester -- ERROR: No account (log: certx-20260205-003814-PID.log)
+2026-02-05 00:38:15 [1073] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:15 [1073] tester -- Renewing: ari1 ari2
+2026-02-05 00:38:15 [1073] tester -- ERROR: No account (log: certx-20260205-003815-PID.log)
+2026-02-05 00:38:16 [1074] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:16 [1074] tester -- Nothing to renew: ari1 14 days, ari2 14 days
+2026-02-05 00:38:17 [1075] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:17 [1075] tester -- Order cdncert: example.com
+2026-02-05 00:38:17 [1075] tester -- Creating key 'cdncert.key'
+2026-02-05 00:38:17 [1075] tester -- Sending CSR
+2026-02-05 00:38:17 [1075] tester -- Downloading certificate: cdncert.crt
+2026-02-05 00:38:17 [1075] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:20 [1078] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:38:20 [1078] tester -- Creating key '_key'
+2026-02-05 00:38:20 [1078] tester -- Registering account
+2026-02-05 00:38:23 [1081] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:38:23 [1081] tester -- Order evilcert: example.com
+2026-02-05 00:38:23 [1081] tester -- Creating key 'evilcert.key'
+2026-02-05 00:38:23 [1081] tester -- Sending CSR
+2026-02-05 00:38:23 [1081] tester -- Downloading certificate: evilcert.crt
+2026-02-05 00:38:23 [1081] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:38:25 [1083] tester -- Rolling over account key
+2026-02-05 00:38:25 [1083] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:38:25 [1083] tester -- Creating key '_newkey'
+2026-02-05 00:38:25 [1083] tester -- ERROR: Invalid URL: file:///etc/passwd (log: certx-20260205-003825-PID.log)
+2026-02-05 00:38:26 [1084] tester -- Deploying /tmp/README.md to ftp://***@mock.acme/x

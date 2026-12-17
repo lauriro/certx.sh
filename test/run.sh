@@ -303,8 +303,6 @@ Fail 1 "Check unreachable server" cert testcert check
 Fail 1 "Renew-all with failing check" renew-all 30
 
 
-Check "certx.log" ".end" "$FILTER"
-
 # --- Account commands and CAA binding (RFC 8657) ---
 Test "Help account" help account
 
@@ -435,6 +433,8 @@ unset MOCK_RESP
 export MOCK_REQUESTS=''
 CERTX_CONF=$MAIN_CONF
 
-(set -- lib; . "$ROOT/certx.sh"; deploy_file "$ROOT/README.md" ftp://user:secret@mock.acme/x 2>/dev/null)
+(set -- lib; . "$ROOT/certx.sh";CERTX_PID=$SEQ; deploy_file "/tmp/README.md" ftp://user:secret@mock.acme/x 2>/dev/null)
 Is "Deploy log hides the password" -z "$(grep secret "$CERTX_LOG")"
+
+Check "certx.log" ".end" "$FILTER"
 
