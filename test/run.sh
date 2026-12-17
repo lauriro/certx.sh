@@ -434,3 +434,7 @@ Is "No request to non-https URL" -z "$(grep -v '^https://' "$MOCK_REQUESTS")"
 unset MOCK_RESP
 export MOCK_REQUESTS=''
 CERTX_CONF=$MAIN_CONF
+
+(set -- lib; . "$ROOT/certx.sh"; deploy_file "$ROOT/README.md" ftp://user:secret@mock.acme/x 2>/dev/null)
+Is "Deploy log hides the password" -z "$(grep secret "$CERTX_LOG")"
+

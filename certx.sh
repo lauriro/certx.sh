@@ -102,7 +102,7 @@ usage() {
 log() {
 	{ [ -t 2 ] || [ -n "$3$TEST_LOG" ]; } && printf '%s\n' "$3$1" >&2
 	LINE="$(date +%Y-%m-%d\ %H:%M:%S) [$CERTX_PID] $WHO -- $1"
-	printf '%s\n' "$LINE" >>"$CERTX_LOG"
+	printf '%s\n' "$LINE" | sed 's,//[^/@]*:[^/@]*@,//***@,' >>"$CERTX_LOG"
 	printf '%s\n' "$LINE" >>_debug
 	[ -z "$2" ] || usage "$2"
 }
