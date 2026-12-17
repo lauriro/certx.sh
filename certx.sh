@@ -608,6 +608,7 @@ renew-all.)
 	[ -z "$RENEW" ] && log "Nothing to renew${SKIP:+: ${SKIP#, }}" || {
 		use_kid_for "Renewing:$RENEW"
 		for CERT in $RENEW; do NONCE=$(order "$CERT" >&3 && printf %s "$NONCE") || RC=1; done 3>&1
+		sleep 5
 	}
 	IFS=$NL
 	for C in $(conf_find cert check_host); do (unset IFS; check_cert "${C%% =*}" ) || RC=1; done
