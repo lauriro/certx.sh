@@ -249,7 +249,7 @@ deploy_file() {
 		case "$TARGET" in
 		ssh://*)
 			CLEAN=$(printf 'ssh "%s" "rm %s"' "${P%%/*}" "'/${P#*/}'")
-			ssh "${P%%/*}" "cat > '/${P#*/}'" <"$1"
+			ssh "${P%%/*}" "umask 077;cat >'/${P#*/}'"<"$1"
 			;;
 		ftp://*|ftps://*)
 			CLEAN=$(printf 'curl -sS "%s://%s" -Q "DELE /%s"' "${TARGET%%://*}" "${P%%/*}" "${P#*/}")

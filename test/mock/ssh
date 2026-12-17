@@ -1,4 +1,5 @@
 #!/bin/sh
 # Mock ssh for testing - consume the uploaded file and succeed silently
 
+[ -z "$MOCK_REQUESTS" ] || printf 'ssh %s\n' "$*" >>"$MOCK_REQUESTS"
 cat >/dev/null

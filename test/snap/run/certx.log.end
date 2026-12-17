@@ -177,3 +177,4 @@ valid
 2026-02-05 00:38:25 [1083] tester -- Creating key '_newkey'
 2026-02-05 00:38:25 [1083] tester -- ERROR: Invalid URL: file:///etc/passwd (log: certx-20260205-003825-PID.log)
 2026-02-05 00:38:26 [1084] tester -- Deploying /tmp/README.md to ftp://***@mock.acme/x
+2026-02-05 00:38:27 [1085] tester -- Deploying /tmp/certx-test/ssh-requests to ssh://host/etc/x.key

@@ -436,5 +436,12 @@ CERTX_CONF=$MAIN_CONF
 (set -- lib; . "$ROOT/certx.sh";CERTX_PID=$SEQ; deploy_file "/tmp/README.md" ftp://user:secret@mock.acme/x 2>/dev/null)
 Is "Deploy log hides the password" -z "$(grep secret "$CERTX_LOG")"
 
+export MOCK_REQUESTS="$TMP/ssh-requests"
+touch "$MOCK_REQUESTS"
+cp "$ROOT/README.md" "$TMP/README.md"
+(set -- lib; . "$ROOT/certx.sh";CERTX_PID=$SEQ; deploy_file "$MOCK_REQUESTS" ssh://host/etc/x.key 2>/dev/null)
+Is "ssh deploy writes with umask 077" -n "$(grep '^ssh host umask 077;' "$MOCK_REQUESTS")"
+export MOCK_REQUESTS=''
+
 Check "certx.log" ".end" "$FILTER"
 
