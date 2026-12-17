@@ -421,3 +421,16 @@ Test "Order with extra Location lines" cert evilcert order
 Is "Order requests only the first Location" -z "$(grep 'evil\|_ca' "$MOCK_REQUESTS")"
 export MOCK_REQUESTS=''
 CERTX_CONF=$MAIN_CONF
+
+# Serve the mock responses with one file changed by a sed script
+evil() { # [file] [sed-script]
+	rm -rf "$TMP/evil" && cp -r "$ROOT/test/mock/resp" "$TMP/evil" && sed "$2" "$ROOT/test/mock/resp/$1" >"$TMP/evil/$1"
+}
+CERTX_CONF="$TMP/evil.conf"
+evil directory 's,"keyChange":"[^"]*","keyChange":"file:///etc/passwd",'
+export MOCK_RESP="$TMP/evil" MOCK_REQUESTS="$TMP/evil-requests"
+Fail 1 "Reject non-https CA URL" account-rollover
+Is "No request to non-https URL" -z "$(grep -v '^https://' "$MOCK_REQUESTS")"
+unset MOCK_RESP
+export MOCK_REQUESTS=''
+CERTX_CONF=$MAIN_CONF

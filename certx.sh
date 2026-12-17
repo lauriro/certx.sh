@@ -164,6 +164,7 @@ sign() { # [URL] [PAYLOAD] [JWK] [KEY]
 	printf '{"protected":"%s","payload":"%s","signature":"%s"}' "$PROT" "$DATA" "$SIG"
 }
 req() {
+	case $1 in https://*) ;; *) die "Invalid URL: $1";; esac
 	printf '\n>>> %s\n%s\n' "$1" "$2" >>_debug
 	[ $# -lt 2 ] || [ -n "$NONCE" ] || req "$(json newNonce)" >_res || die 'Cannot get Nonce' '' _res
 	RES=$(
