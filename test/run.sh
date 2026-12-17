@@ -396,3 +396,7 @@ Test "Retry certificate download after 404" cert cdncert order
 (set -- lib; . "$ROOT/certx.sh"; conf_has "domain example.com/w $TMP/pwned
 #") 2>/dev/null
 Is "Config key runs no sed command" ! -e "$TMP/pwned"
+
+# A value from the network must not add config lines
+(set -- lib; . "$ROOT/certx.sh"; conf_set x "$(printf 'a\nb = c')")
+Is "Config value adds no line" -z "$(grep "^b = c" "$CERTX_CONF")"
