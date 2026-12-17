@@ -391,3 +391,8 @@ rm -f "$MOCK_STATE/auth-challenged" "$MOCK_STATE/finalized" "$MOCK_STATE/retry-z
 $CMD cert cdncert example.com 2>/dev/null
 
 Test "Retry certificate download after 404" cert cdncert order
+
+# A key built from CA data must not end the sed address and add a command
+(set -- lib; . "$ROOT/certx.sh"; conf_has "domain example.com/w $TMP/pwned
+#") 2>/dev/null
+Is "Config key runs no sed command" ! -e "$TMP/pwned"

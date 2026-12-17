@@ -119,7 +119,7 @@ ask() {
 	read -r R && [ -n "$R" ] && printf %s "$R"
 }
 _conf() {
-	sed -n "/^$(printf %s "$1" | sed 's/[][\\.^$*]/\\&/g')$3 *= */$2" "$CERTX_CONF"
+	sed -n "/^$(printf %s "$1" | sed 's/[][\\/.^$*]/\\&/g')$3 *= */$2" "$CERTX_CONF"
 }
 conf_has() {
 	_VAL=$(_conf "$1" '{s,,,p;q;}')
