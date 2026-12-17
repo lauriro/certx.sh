@@ -414,8 +414,111 @@ for ALG in p999 ml-dsa-44 'p999 ' 'x p256'; do
 	Is "Invalid alg $ALG not stored" "$(conf 'cert algcert alg')" = rsa2048
 	Is "Invalid alg $ALG keeps key" "$(conf 'cert algcert key')" = "$KEY"
 done
+
+# --- ML-DSA account key ---
+b64d() {
+	printf "%s%$(((4-${#1}%4)%4))s" "$1" '' | tr '_ -' '/=+' | openssl base64 -d -A
+}
+# Print a member of a flat JSON object
+member() { # [json] [name]
+	printf %s "$1" | sed -n 's/.*"'"$2"'":"\{0,1\}\([^",}]*\).*/\1/p'
+}
+# Decode a base64url member of a JWS
+part() { # [jws] [name]
+	b64d "$(member "$1" "$2")"
+}
+# Print the new key of the last key change
+new_jwk() {
+	J=$(part "$(part "$(cat "$MOCK_STATE/body-key-change")" payload)" protected)
+	J=${J#*\"jwk\":}
+	printf %s "${J%,\"url\":*}"
+}
+# Verify an ML-DSA-44 JWS with the key from its JWK
+verify() { # [jws] [jwk]
+	PUB=$(member "$2" pub)
+	{
+		printf '\060\202\005\062\060\013\006\011\140\206\110\001\145\003\004\003\021\003\202\005\041\000'
+		b64d "$PUB"
+	} >_spki
+	printf %s.%s "$(member "$1" protected)" "$(member "$1" payload)" >_msg
+	part "$1" signature >_sig
+	openssl pkeyutl -verify -pubin -keyform DER -inkey _spki -rawin -in _msg -sigfile _sig >/dev/null
+}
+
+Fail 1 "Account rollover invalid alg" account-rollover p384
 Fail 1 "Set alg with two values" cert algcert alg p384 rsa2048
 Is "Alg with two values not stored" "$(conf 'cert algcert alg')" = rsa2048
+Fail 1 "Account rollover alg with space" account-rollover 'x p256'
+Is "Invalid alg keeps account alg" -z "$(conf _alg)"
+
+# The CA may hold the key of a rollover with a lost response,
+# so a retry with another alg must keep that key, and must not reuse it.
+export MOCK_TEST=key-change-lost
+Fail 1 "Account rollover ml-dsa-44 lost" account-rollover ml-dsa-44
+LOST_JWK=$(new_jwk)
+Fail 1 "Account rollover p256 lost" account-rollover
+Is "Lost p256 rollover uses p256 key" "$(member "$(new_jwk)" kty)" = EC
+export MOCK_TEST=''
+OLD_JWK=$(conf _jwk)
+Test "Account rollover ml-dsa-44" account-rollover ml-dsa-44
+JWK=$(conf _jwk)
+OUTER=$(cat "$MOCK_STATE/body-key-change")
+INNER=$(part "$OUTER" payload)
+Is "Retry reuses key of lost rollover" "$JWK" = "$LOST_JWK"
+Is "ML-DSA account alg stored" "$(conf _alg)" = ml-dsa-44
+Is "Rollover state cleared" -z "$(grep '^_new' "$CERTX_CONF")"
+Is "ML-DSA JWK members" "${JWK%%,\"pub\":*}" = '{"alg":"ML-DSA-44","kty":"AKP"'
+Is "ML-DSA JWK pub size" "$(part "$JWK" pub | wc -c)" -eq 1312
+Is "ML-DSA thumbprint" "$(conf _thumb)" = "$(printf %s "$JWK" | openssl sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d =)"
+Is "Rollover outer signed by old key" "$(part "$OUTER" protected | sed 's/,.*//')" = '{"alg":"ES256"'
+Is "Rollover inner signed by new key" "$(part "$INNER" protected)" = '{"alg":"ML-DSA-44","jwk":'"$JWK"',"url":"https://mock.acme/key-change"}'
+Is "Rollover inner names old key" "$(part "$INNER" payload)" = '{"account":"https://mock.acme/acct/1","oldKey":'"$OLD_JWK"'}'
+Is "Rollover inner signature verifies" "$(verify "$INNER" "$JWK" && echo ok)" = ok
+
+Test "Request with ML-DSA key" authz-deactivate https://mock.acme/authz/1
+BODY=$(cat "$MOCK_STATE/body-1")
+Is "ML-DSA request uses kid" "$(part "$BODY" protected | sed 's/,"nonce".*//')" = '{"alg":"ML-DSA-44","kid":"https://mock.acme/acct/1"'
+Is "ML-DSA request signature verifies" "$(verify "$BODY" "$JWK" && echo ok)" = ok
+
+Test "Account rollover keeps ml-dsa-44" account-rollover
+Is "Same alg on plain rollover" "$(member "$(conf _jwk)" kty)" = AKP
+Is "Plain rollover changes key" "$(conf _jwk)" != "$JWK"
+JWK=$(conf _jwk)
+
+Test "Account rollover back to p256" account-rollover p256
+OUTER=$(cat "$MOCK_STATE/body-key-change")
+Is "p256 account alg stored" "$(conf _alg)" = p256
+Is "p256 JWK" "$(member "$(conf _jwk)" kty)" = EC
+Is "Rollover back outer signed by ML-DSA" "$(part "$OUTER" protected | sed 's/,.*//')" = '{"alg":"ML-DSA-44"'
+Is "Rollover back outer signature verifies" "$(verify "$OUTER" "$JWK" && echo ok)" = ok
+
+# --- New account with ML-DSA-44 ---
+MAIN_CONF=$CERTX_CONF CERTX_CONF="$TMP/new.conf"
+# A p256 key left by a failed registration must not be used
+printf '%s\n' '_terms = YES' '_ca = https://acme-staging-v02.api.letsencrypt.org/directory' "_key = $(sed -n 's/^_key = //p' "$MAIN_CONF")" >"$CERTX_CONF"
+Fail 1 "New account invalid alg" account p384
+Test "New account ml-dsa-44" account ml-dsa-44
+JWK=$(conf _jwk)
+BODY=$(cat "$MOCK_STATE/body-new-acct")
+Is "New account alg stored" "$(conf _alg)" = ml-dsa-44
+Is "New account JWK" "${JWK%%,\"pub\":*}" = '{"alg":"ML-DSA-44","kty":"AKP"'
+Is "New account request uses jwk" "$(part "$BODY" protected | sed 's/,"nonce".*//')" = '{"alg":"ML-DSA-44","jwk":'"$JWK"
+Is "New account signature verifies" "$(verify "$BODY" "$JWK" && echo ok)" = ok
+Test "Account same alg" account ml-dsa-44
+Fail 1 "Account alg change needs rollover" account p256
+Is "Account alg kept" "$(conf _alg)" = ml-dsa-44
+# A stop between the writes of _key and _alg leaves an ML-DSA key with no alg
+KEY=$(conf _key)
+grep -v '^_alg = ' "$CERTX_CONF" >_conf && mv _conf "$CERTX_CONF"
+Test "Account key without alg" account
+Is "Account key kept without alg" "$(conf _key)" = "$KEY"
+Test "Plain rollover takes alg from key" account-rollover
+Is "Plain rollover keeps ML-DSA without alg" "$(member "$(conf _jwk)" kty)" = AKP
+# A stored key that does not decode must stop the run, not be replaced
+sed 's/^_key = .*/_key = AAAA/' "$CERTX_CONF" >_conf && mv _conf "$CERTX_CONF"
+Fail 1 "Undecodable account key" account
+Is "Undecodable account key kept" "$(conf _key)" = AAAA
+CERTX_CONF=$MAIN_CONF
 
 # A key built from CA data must not end the sed address and add a command
 (set -- lib; . "$ROOT/certx.sh"; conf_has "domain example.com/w $TMP/pwned

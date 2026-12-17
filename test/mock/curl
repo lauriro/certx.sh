@@ -1,8 +1,18 @@
 #!/bin/sh
 # Mock curl for ACME testing - returns pre-recorded responses with state tracking
 
-for arg; do URL=$arg; done
+for arg; do
+	[ "$URL" != -d ] || BODY=$arg
+	URL=$arg
+done
+# Keep the last signed body per endpoint, so tests can verify the JWS
+[ -z "$BODY" ] || [ -z "$MOCK_STATE" ] || printf %s "$BODY" >"$MOCK_STATE/body-${URL##*/}"
 [ -z "$MOCK_REQUESTS" ] || printf '%s\n' "$URL" >> "$MOCK_REQUESTS"
+# The CA may have applied the key change, only the response is lost
+[ "$MOCK_TEST" != key-change-lost ] || [ "${URL##*/}" != key-change ] || {
+	printf 'HTTP/2 502\n\n{"error":"bad gateway"}'
+	exit 0
+}
 RESP=${MOCK_RESP:-$(dirname "$0")/resp}
 FILE="$RESP/${URL##*/}"
 

@@ -185,19 +185,57 @@ valid
 2026-02-05 00:38:35 [1093] tester -- ERROR: Invalid cert alg: ml-dsa-44 (log: certx-20260205-003835-PID.log)
 2026-02-05 00:38:38 [1096] tester -- ERROR: Invalid cert alg: p999  (log: certx-20260205-003838-PID.log)
 2026-02-05 00:38:41 [1099] tester -- ERROR: Invalid cert alg: x p256 (log: certx-20260205-003841-PID.log)
-2026-02-05 00:38:44 [1102] tester -- ERROR: Invalid cert alg: p384 rsa2048 (log: certx-20260205-003844-PID.log)
-2026-02-05 00:38:48 [1106] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
-2026-02-05 00:38:48 [1106] tester -- Creating key '_key'
-2026-02-05 00:38:48 [1106] tester -- Registering account
-2026-02-05 00:38:51 [1109] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
-2026-02-05 00:38:51 [1109] tester -- Order evilcert: example.com
-2026-02-05 00:38:51 [1109] tester -- Creating key 'evilcert.key'
-2026-02-05 00:38:51 [1109] tester -- Sending CSR
-2026-02-05 00:38:51 [1109] tester -- Downloading certificate: evilcert.crt
-2026-02-05 00:38:51 [1109] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
-2026-02-05 00:38:53 [1111] tester -- Rolling over account key
-2026-02-05 00:38:53 [1111] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
-2026-02-05 00:38:53 [1111] tester -- Creating key '_newkey'
-2026-02-05 00:38:53 [1111] tester -- ERROR: Invalid URL: file:///etc/passwd (log: certx-20260205-003853-PID.log)
-2026-02-05 00:38:54 [1112] tester -- Deploying /tmp/README.md to ftp://***@mock.acme/x
-2026-02-05 00:38:55 [1113] tester -- Deploying /tmp/certx-test/ssh-requests to ssh://host/etc/x.key
+2026-02-05 00:38:44 [1102] tester -- ERROR: Invalid account alg: p384 (log: certx-20260205-003844-PID.log)
+2026-02-05 00:38:45 [1103] tester -- ERROR: Invalid cert alg: p384 rsa2048 (log: certx-20260205-003845-PID.log)
+2026-02-05 00:38:47 [1105] tester -- ERROR: Invalid account alg: x p256 (log: certx-20260205-003847-PID.log)
+2026-02-05 00:38:49 [1107] tester -- Rolling over account key
+2026-02-05 00:38:49 [1107] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:49 [1107] tester -- Creating key '_newkey'
+2026-02-05 00:38:49 [1107] tester -- ERROR: Key rollover failed: HTTP/2 502 {"error":"bad gateway"}  (log: certx-20260205-003849-PID.log)
+2026-02-05 00:38:50 [1108] tester -- Rolling over account key
+2026-02-05 00:38:50 [1108] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:50 [1108] tester -- Creating key '_newkey'
+2026-02-05 00:38:50 [1108] tester -- ERROR: Key rollover failed: HTTP/2 502 {"error":"bad gateway"}  (log: certx-20260205-003850-PID.log)
+2026-02-05 00:38:52 [1110] tester -- Rolling over account key
+2026-02-05 00:38:52 [1110] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:38:52 [1110] tester -- Account key rollover completed
+2026-02-05 00:39:03 [1121] tester -- Deactivating authorization: https://mock.acme/authz/1
+2026-02-05 00:39:03 [1121] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:39:03 [1121] tester -- Authorization status: valid
+valid
+2026-02-05 00:39:06 [1124] tester -- Rolling over account key
+2026-02-05 00:39:06 [1124] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:39:06 [1124] tester -- Creating key '_newkey'
+2026-02-05 00:39:06 [1124] tester -- Account key rollover completed
+2026-02-05 00:39:09 [1127] tester -- Rolling over account key
+2026-02-05 00:39:09 [1127] tester -- CA: https://mock.acme/directory (certx.sh/26.11.0)
+2026-02-05 00:39:09 [1127] tester -- Creating key '_newkey'
+2026-02-05 00:39:09 [1127] tester -- Account key rollover completed
+2026-02-05 00:39:14 [1132] tester -- ERROR: Invalid account alg: p384 (log: certx-20260205-003914-PID.log)
+2026-02-05 00:39:15 [1133] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:15 [1133] tester -- Creating key '_key'
+2026-02-05 00:39:15 [1133] tester -- Registering account
+2026-02-05 00:39:20 [1138] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:21 [1139] tester -- ERROR: Account exists, change key with: account-rollover p256 (log: certx-20260205-003921-PID.log)
+2026-02-05 00:39:23 [1141] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:25 [1143] tester -- Rolling over account key
+2026-02-05 00:39:25 [1143] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:25 [1143] tester -- Creating key '_newkey'
+2026-02-05 00:39:25 [1143] tester -- Account key rollover completed
+2026-02-05 00:39:27 [1145] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:27 [1145] tester -- ERROR: Cannot read key: _key (log: certx-20260205-003927-PID.log)
+2026-02-05 00:39:31 [1149] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:31 [1149] tester -- Creating key '_key'
+2026-02-05 00:39:31 [1149] tester -- Registering account
+2026-02-05 00:39:34 [1152] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:34 [1152] tester -- Order evilcert: example.com
+2026-02-05 00:39:34 [1152] tester -- Creating key 'evilcert.key'
+2026-02-05 00:39:34 [1152] tester -- Sending CSR
+2026-02-05 00:39:34 [1152] tester -- Downloading certificate: evilcert.crt
+2026-02-05 00:39:34 [1152] tester -- Expires: May  1 22:09:24 2026 GMT (85 days)
+2026-02-05 00:39:36 [1154] tester -- Rolling over account key
+2026-02-05 00:39:36 [1154] tester -- CA: https://acme-staging-v02.api.letsencrypt.org/directory (certx.sh/26.11.0)
+2026-02-05 00:39:36 [1154] tester -- Creating key '_newkey'
+2026-02-05 00:39:36 [1154] tester -- ERROR: Invalid URL: file:///etc/passwd (log: certx-20260205-003936-PID.log)
+2026-02-05 00:39:37 [1155] tester -- Deploying /tmp/README.md to ftp://***@mock.acme/x
+2026-02-05 00:39:38 [1156] tester -- Deploying /tmp/certx-test/ssh-requests to ssh://host/etc/x.key

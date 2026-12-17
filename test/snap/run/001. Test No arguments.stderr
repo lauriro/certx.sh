@@ -20,8 +20,8 @@ Commands:
   cert [name] check                              - verify live server serves the ordered cert
   cert [name] revoke [reason]                    - revoke certificate (reason: 0-10, default: 0)
   cert [name] drop                               - remove cert configuration
-  account                                        - show account URI and CAA records
-  account-rollover                               - change account key
+  account [p256|ml-dsa-44]                       - show account URI and CAA records, create with alg when no account
+  account-rollover [p256|ml-dsa-44]              - change account key, optionally change alg
   account-deactivate                             - deactivate account
   authz-deactivate [url]                         - deactivate authorization
   ca-reset                                       - delete all CA/account configuration

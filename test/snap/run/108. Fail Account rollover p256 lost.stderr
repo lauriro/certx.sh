@@ -1,0 +1,5 @@
+Rolling over account key
+CA: https://mock.acme/directory (certx.sh/26.11.0)
+Creating key '_newkey'
+
+ERROR: Key rollover failed: HTTP/2 502 {"error":"bad gateway"}  (log: certx-20260205-003850-PID.log)

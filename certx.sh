@@ -25,8 +25,8 @@
 #-   cert [name] check                              - verify live server serves the ordered cert
 #-   cert [name] revoke [reason]                    - revoke certificate (reason: 0-10, default: 0)
 #-   cert [name] drop                               - remove cert configuration
-#-   account                                        - show account URI and CAA records
-#-   account-rollover                               - change account key
+#-   account [p256|ml-dsa-44]                       - show account URI and CAA records, create with alg when no account
+#-   account-rollover [p256|ml-dsa-44]              - change account key, optionally change alg
 #-   account-deactivate                             - deactivate account
 #-   authz-deactivate [url]                         - deactivate authorization
 #-   ca-reset                                       - delete all CA/account configuration
@@ -157,11 +157,22 @@ json() { # [key] [file] [section-matcher]
 	_VAL=$(tr -d '\011\n ' <"${2:-_dir}" | sed "s/{/\\${NL}{/g" | sed -En "/${3:-.}/"'{s/.*"'"$1"'":("[^"]+"|\[[^]]+\]|[[:alnum:]]*).*/\1/p;}' | sed "s/\",\"/\\${NL}/g;s/[][\"]//g")
 	[ -n "$_VAL" ] && printf '%s\n' "$_VAL"
 }
+key_alg() { # [file]
+	ALG=$(openssl pkey -in "$1" -noout -text | sed -n '1s/ *Private-Key:.*//p')
+	ALG=${ALG:-ES256}
+}
 sign() { # [URL] [PAYLOAD] [JWK] [KEY]
-	PROT=$(printf '{"alg":"ES256",%s,"url":"%s"}' "${3:-"$KID"}$5" "$1" | b64url)
+	KEY=${4:-_key}
+	key_alg "$KEY"
+	PROT=$(printf '{"alg":"%s",%s,"url":"%s"}' "$ALG" "${3:-"$KID"}$5" "$1" | b64url)
 	DATA=$(printf %s "$2" | b64url)
+	printf %s.%s "$PROT" "$DATA" >_sig
 	# shellcheck disable=SC2046 # Intentionally split
-	SIG=$(printf %64s $(printf %s.%s "$PROT" "$DATA" | openssl sha256 -sign "${4:-_key}" | openssl asn1parse -inform der | cut -d: -f4) | hexB64)
+	if [ "$ALG" = ES256 ]; then
+		SIG=$(printf %64s $(openssl sha256 -sign "$KEY" _sig | openssl asn1parse -inform der | cut -d: -f4) | hexB64)
+	else
+		SIG=$(openssl pkeyutl -sign -rawin -inkey "$KEY" -in _sig | b64url)
+	fi
 	printf '{"protected":"%s","payload":"%s","signature":"%s"}' "$PROT" "$DATA" "$SIG"
 }
 req() {
@@ -184,6 +195,7 @@ expand_key() { # [conf-key] [file] [alg]
 	A=${3:-p256}
 	case $A in
 	rsa*) set -- "$1" "$2" pkey "rsa -pkeyopt rsa_keygen_bits:${A#rsa}";;
+	ml-dsa-*) set -- "$1" "$2" pkey "$A" '-provparam ml-dsa.output_formats=seed-only';;
 	*) set -- "$1" "$2" ec "ec -pkeyopt ec_paramgen_curve:P-${A#p} -pkeyopt ec_param_enc:named_curve" -no_public;;
 	esac
 	D=$(conf_get "$1") && {
@@ -195,8 +207,13 @@ expand_key() { # [conf-key] [file] [alg]
 	}
 }
 jwk() {
-	openssl ec -in "$1" -pubout -outform DER 2>/dev/null >_pub
-	printf '{"crv":"P-256","kty":"EC","x":"%s","y":"%s"}' "$(tail -c64 _pub | head -c32 | b64url)" "$(tail -c32 _pub | b64url)"
+	key_alg "$1"
+	openssl pkey -in "$1" -pubout -outform DER 2>/dev/null >_pub
+	if [ "$ALG" = ES256 ]; then
+		printf '{"crv":"P-256","kty":"EC","x":"%s","y":"%s"}' "$(tail -c64 _pub | head -c32 | b64url)" "$(tail -c32 _pub | b64url)"
+	else
+		printf '{"alg":"%s","kty":"AKP","pub":"%s"}' "$ALG" "$(tail -c +23 _pub | b64url)"
+	fi
 }
 get_dir() {
 	[ -z "$DIR" ] || return 0
@@ -209,7 +226,7 @@ get_kid() {
 	[ -z "$KID" ] || return
 	get_dir
 	conf_ask _terms "CA Terms of Service: $(json termsOfService)\nAccept? (type YES)"
-	expand_key _key _key
+	expand_key _key _key "$(conf_get _alg)"
 	conf_has _kid || {
 		log 'Registering account'
 		JWK=$(jwk _key)
@@ -234,7 +251,7 @@ get_kid() {
 }
 alg_ok() { # [kind] [alg]
 	case "$1 $2" in
-	"$1 "|"$1 p256"|'cert p384'|'cert rsa'[0-9]*) ;;
+	"$1 "|"$1 p256"|'account ml-dsa-44'|'cert p384'|'cert rsa'[0-9]*) ;;
 	*) die "Invalid $1 alg: $2";;
 	esac
 }
@@ -466,7 +483,7 @@ has cp curl cut date head mv od openssl sed sort tail tr || die "Missing command
 # Touch config file if not writable
 [ -w "$CERTX_CONF" ] || :>"$CERTX_CONF" || die "Cannot create config: $CERTX_CONF"
 :>_cleanup
-trap 'cleanup; rm -f _dir _auth _challenge _crt _key _pub _order _cleanup _newkey _res _debug; exit' EXIT INT TERM
+trap 'cleanup; rm -f _dir _auth _challenge _crt _key _pub _order _cleanup _newkey _res _sig _debug; exit' EXIT INT TERM
 
 CA=$(conf_get _ca) || {
 	log 'No CA configured' ca
@@ -520,6 +537,13 @@ cert.|domain.|ip.)
 	conf_find "$1" '' '  '
 	;;
 account.)
+	alg_ok account "$2"
+	[ -z "$2" ] || [ "$2" = "$(conf_get _alg || echo p256)" ] || {
+		conf_has _kid && die "Account exists, change key with: account-rollover $2"
+		# A key left by a failed registration has the old alg
+		conf_set _key ''
+		conf_set _alg "$2"
+	}
 	get_kid
 	ACCT=$(conf_get _kid)
 	CAA=$(json caaIdentities) && CAA=${CAA%%"$NL"*} || CAA='CA-DOMAIN'
@@ -530,17 +554,22 @@ account.)
 	done)
 	;;
 account-rollover.)
+	alg_ok account "$2"
 	use_kid_for 'Rolling over account key'
-	expand_key _newkey _newkey
+	key_alg _key
+	NEW=${2:-$(printf %s "${ALG#ES256}" | tr '[:upper:]' '[:lower:]')}
+	K=_newkey${NEW#p256}
+	expand_key "$K" _newkey "$NEW"
 	JWK=$(jwk _newkey)
 	URL=$(json keyChange) || die 'No keyChange URL'
 
 	req "$URL" "$(sign "$URL" '{"account":"'"$(conf_get _kid)"'","oldKey":'"$(conf_get _jwk)"'}' '"jwk":'"$JWK" _newkey)">_res || die 'Key rollover failed' '' _res
 
-	conf_set _key "$(conf_get _newkey)"
+	conf_set _key "$(conf_get "$K")"
 	conf_set _jwk "$JWK"
 	conf_set _thumb "$(shaB64 "$JWK")"
-	conf_set _newkey ''
+	conf_set _new '' '[^=]*'
+	conf_set _alg "$NEW"
 
 	log 'Account key rollover completed'
 	;;

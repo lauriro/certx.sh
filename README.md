@@ -11,7 +11,7 @@ Simple ACME client for green certificates.
 Works with Let's Encrypt, Google Trust, ZeroSSL.
 Just a shell script - requires curl, openssl, and standard Unix utilities (sed, sort, etc.).
 
-~500 lines of POSIX shell includes
+~600 lines of POSIX shell includes
 DNS/DNS-PERSIST/HTTP challenges, multi-server deployment (ssh/ftp), account rollover/deactivation, CAA binding records, EAB, ARI, wildcard/IP/shortlived/alternate certs.
 
 > CA-friendly: creates one account and reuses it for all certificates.
@@ -211,8 +211,8 @@ ORDER_TIMEOUT=1200 ./certx.sh cert mycert order   # seconds to wait for an order
 #-   cert [name] check                              - verify live server serves the ordered cert
 #-   cert [name] revoke [reason]                    - revoke certificate (reason: 0-10, default: 0)
 #-   cert [name] drop                               - remove cert configuration
-#-   account                                        - show account URI and CAA records
-#-   account-rollover                               - change account key
+#-   account [p256|ml-dsa-44]                       - show account URI and CAA records, create with alg when no account
+#-   account-rollover [p256|ml-dsa-44]              - change account key, optionally change alg
 #-   account-deactivate                             - deactivate account
 #-   authz-deactivate [url]                         - deactivate authorization
 #-   ca-reset                                       - delete all CA/account configuration

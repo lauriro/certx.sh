@@ -248,6 +248,15 @@ Is 'Account URI unchanged' "$KID" "$(sed -n 's/^_kid = //p' "$CERTX_CONF")"
 rm -f "$DEPLOY/web.crt"
 Run 'Order with the new key' cert web order
 Yes 'Certificate deployed' test -s "$DEPLOY/web.crt"
+OLD=$(sed -n 's/^_key = //p' "$CERTX_CONF")
+Run 'Roll over to ML-DSA-44' account-rollover ml-dsa-44
+Is 'Account key replaced' 'changed' "$([ "$(sed -n 's/^_key = //p' "$CERTX_CONF")" = "$OLD" ] || echo changed)"
+Yes 'ML-DSA-44 alg stored' conf '^_alg = ml-dsa-44$'
+Yes 'ML-DSA-44 key stored' conf '^_jwk = .*"AKP"'
+Is 'Account URI unchanged' "$KID" "$(sed -n 's/^_kid = //p' "$CERTX_CONF")"
+rm -f "$DEPLOY/web.crt"
+Run 'Order with the ML-DSA-44 key' cert web order
+Yes 'Certificate deployed' test -s "$DEPLOY/web.crt"
 
 echo
 echo 'Revoke and remove'
