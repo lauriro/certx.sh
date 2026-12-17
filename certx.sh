@@ -218,7 +218,7 @@ get_kid() {
 			EAB=',"externalAccountBinding":{"protected":"'$PROTECTED'","payload":"'$PAYLOAD'","signature":"'$SIG'"}'
 		}
 		req "$(json newAccount)" '{"termsOfServiceAgreed":true'"${EMAIL}${EAB}}" '"jwk":'"$JWK" >_res || die 'Registration failed' '' _res
-		conf_set _kid "$(sed -n 's/^[Ll]ocation: *//p' _res)"
+		conf_set _kid "$(sed -n '/^[Ll]ocation: *h/{s,,h,p;q;}' _res)"
 		conf_set _jwk "$JWK"
 		conf_set _thumb "$(shaB64 "$JWK")"
 	}
@@ -367,7 +367,7 @@ order() {
 		req "$(json newOrder)" '{"identifiers":['"${NAMES%?}"']'"${2:+",\"profile\":\"$2\""}${ID}"'}' >_order || die "Creating order failed: $FILE" order _order
 		cp _order "${BACKUP:=$FILE.order-$STAMP}"
 	}
-	ORDER_URL=$(sed -n 's/^[Ll]ocation: *//p' _order)
+	ORDER_URL=$(sed -n '/^[Ll]ocation: *h/{s,,h,p;q;}' _order | head -1)
 	[ -n "$ORDER_URL" ] || die "No order location: $FILE"
 	for AUTH in $(json authorizations _order); do
 		req "$AUTH" '' >_auth || die "Order auth failed: $FILE" '' _auth

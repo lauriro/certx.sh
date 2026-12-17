@@ -392,6 +392,10 @@ $CMD cert cdncert example.com 2>/dev/null
 
 Test "Retry certificate download after 404" cert cdncert order
 
+conf() {
+	sed -n "s/^$1 = //p" "$CERTX_CONF"
+}
+
 # A key built from CA data must not end the sed address and add a command
 (set -- lib; . "$ROOT/certx.sh"; conf_has "domain example.com/w $TMP/pwned
 #") 2>/dev/null
@@ -400,3 +404,20 @@ Is "Config key runs no sed command" ! -e "$TMP/pwned"
 # A value from the network must not add config lines
 (set -- lib; . "$ROOT/certx.sh"; conf_set x "$(printf 'a\nb = c')")
 Is "Config value adds no line" -z "$(grep "^b = c" "$CERTX_CONF")"
+
+# --- Malicious CA ---
+# The new-acct and new-order mocks have extra Location headers
+MAIN_CONF=$CERTX_CONF CERTX_CONF="$TMP/evil.conf"
+printf '%s\n' '_terms = YES' '_ca = https://acme-staging-v02.api.letsencrypt.org/directory' >"$CERTX_CONF"
+export MOCK_TEST='' MOCK_REQUESTS="$TMP/evil-requests"
+Test "Account with extra Location lines" account
+Is "First Location header is the account" "$(conf _kid)" = https://mock.acme/acct/1
+Is "Non-https Location adds no config line" -z "$(grep '^_ca  =' "$CERTX_CONF")"
+# The order URL is not stored, so only location() keeps the other lines out of requests
+$CMD domain example.com http "$TMP/webroot" 2>/dev/null
+$CMD cert evilcert example.com 2>/dev/null
+rm -f "$MOCK_STATE/auth-challenged" "$MOCK_STATE/finalized" "$MOCK_STATE/retry-zero-polled" "$MOCK_REQUESTS"
+Test "Order with extra Location lines" cert evilcert order
+Is "Order requests only the first Location" -z "$(grep 'evil\|_ca' "$MOCK_REQUESTS")"
+export MOCK_REQUESTS=''
+CERTX_CONF=$MAIN_CONF
